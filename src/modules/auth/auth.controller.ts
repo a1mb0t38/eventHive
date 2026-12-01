@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { authService } from "./auth.service";
+import { authError, authService } from "./auth.service";
 
 
 const signUpUser =async (req: Request, res: Response) =>{
@@ -53,15 +53,41 @@ const loginUser = async (req: Request, res: Response) => {
     try{
         const result = await authService.loginUser(req.body)
 
+        const {email, password} = req.body
+
+        const errors: string[] = []
+
+        if(typeof email !== "string" || !email.trim()){
+            errors.push("A valid email is required")
+        }
+        if(typeof password !== "string" || !password){
+            errors.push("Password is required")
+        }
+
+        if(errors.length > 0){
+            return res.status(400).json({
+                success: false,
+                message: "validation failure"
+            })
+        }
+
         return res.status(200).json({
             success: true,
             message: "Login successful",
             data: result
         })
     }catch(error: any){
-        return res.status(401).json({
+        if(error instanceof authError
+        ){
+            return res.status(401).json({
+                success: false,
+                message: error.message
+            })
+        }
+
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Internal server error",
         })
 
     }

@@ -2,7 +2,11 @@ import type { Response } from "express";
 import { pool } from "../../db";
 import type { IUser } from "./auth.interface";
 import bcrypt from "bcrypt"
+import jwt from "jsonwebtoken"
+import config from "../../config"
 
+
+export class authError extends Error {}
 
 const signUpUser = async(payload: IUser) =>{
     const {name, email, password, role} = payload
@@ -28,17 +32,28 @@ const loginUser = async(payload: { email: string, password: string}) =>{
         
         `, [email])
         if(user.rowCount === 0){
-            throw new Error("Invalid email or password")
+            throw new authError("Invalid email or password")
         }
 
         const matchPassword = await bcrypt.compare(password, user.rows[0].password)
         if(!matchPassword){
-            throw new Error("Invalid email or password")
+            throw new authError("Invalid email or password")
         }
+
+        const jwtPayload = {
+            id: user.rows[0].id,
+            name: user.rows[0].name,
+            email: user.rows[0].email,
+            role: user.rows[0].role
+        }
+
+        const token = await jwt.sign(jwtPayload, config.jwt_secret, {expiresIn: "1h"})
+
         delete user.rows[0].password
         delete user.rows[0].created_at
-        delete user.rows[0].updated_at
-        return user.rows[0]
+        delete user.rows[0].updated_at        
+
+        return {token, user: user.rows[0]}
 }
 
 export const authService ={
