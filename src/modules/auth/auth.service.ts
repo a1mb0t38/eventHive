@@ -20,6 +20,28 @@ const signUpUser = async(payload: IUser) =>{
         return result
 }
 
+const loginUser = async(payload: { email: string, password: string}) =>{
+    const {email, password} = payload
+
+    const user = await pool.query(`
+        SELECT * FROM users WHERE email = $1
+        
+        `, [email])
+        if(user.rowCount === 0){
+            throw new Error("Invalid email or password")
+        }
+
+        const matchPassword = await bcrypt.compare(password, user.rows[0].password)
+        if(!matchPassword){
+            throw new Error("Invalid email or password")
+        }
+        delete user.rows[0].password
+        delete user.rows[0].created_at
+        delete user.rows[0].updated_at
+        return user.rows[0]
+}
+
 export const authService ={
-    signUpUser
+    signUpUser,
+    loginUser
 }
