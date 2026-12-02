@@ -43,3 +43,5 @@ const auth = (...roles: Role[]) =>{
         }
     }
 }
+
+export default auth;
