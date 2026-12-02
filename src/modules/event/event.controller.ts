@@ -36,7 +36,30 @@ const getAllEvents = async(req: Request, res: Response) =>{
     }
 }
 
+const getEventById =async (req: Request, res: Response) =>{
+    try{
+        const event = await eventService.getEventByIdFromDb(Number(req.params.id))
+    if(!event){
+        return res.status(404).json({
+            success: false,
+            message: "Event not found"
+        })
+    }
+    return res.status(200).json({
+        success: true,
+        message: "Event retrieved successfully",
+        data: event
+    })
+    }catch(error: any){
+        return res.status(500).json({
+            success: false,
+            message: "internal server error"
+        })
+    }
+}
+
 export const eventController = {
     createEvent,
-    getAllEvents
+    getAllEvents,
+    getEventById
 }
