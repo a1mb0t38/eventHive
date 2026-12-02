@@ -20,6 +20,23 @@ const createEvent =async(req: Request, res: Response) => {
     }
 }
 
+const getAllEvents = async(req: Request, res: Response) =>{
+    try{
+        const events = await eventService.getAllEventsFromDb()
+    return res.status(200).json({
+        success: true,
+        message: "Events retrieved successfully",
+        data: events.rows
+    })
+    }catch(error: any){
+        return res.status(500).json({
+            success: false,
+            message: "Error retrieving events"
+        })
+    }
+}
+
 export const eventController = {
-    createEvent
+    createEvent,
+    getAllEvents
 }

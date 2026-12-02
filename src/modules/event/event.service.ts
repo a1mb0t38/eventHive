@@ -12,6 +12,14 @@ const eventIntoDb =async (payload: IEvent & { organizer_id: number }) => {
         return event
 }
 
+const getAllEventsFromDb = () => {
+    const events = pool.query(`
+        SELECT * FROM events
+        `)
+    return events
+}
+
 export const eventService = {
-    eventIntoDb
+    eventIntoDb,
+    getAllEventsFromDb
 }
