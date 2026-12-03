@@ -26,6 +26,23 @@ const eventBooking =async (req: Request, res: Response) => {
     }
 }
 
+const getUserBookings =async (req: Request, res: Response) =>{
+    try {
+        const bookings = await bookingService.getUserBookingsFromDb(req.user?.id)
+        return res.status(200).json({
+            success: true,
+            message: "Bookings retrieved successfully",
+            data: bookings
+        })
+    } catch (error: any) {
+        return res.status(500).json({
+            success: false,
+            message: "internal server error"
+        })
+    }
+}
+
 export const bookingController = {
-    eventBooking
+    eventBooking,
+    getUserBookings
 }
