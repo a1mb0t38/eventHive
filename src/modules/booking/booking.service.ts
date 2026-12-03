@@ -94,10 +94,68 @@ const getUserBookingsFromDb =async (attendee_id: number) =>{
             status: row.status,
             created_at: row.created_at,
         }))
+
+}
+
+const cancelBookingIntoDb =async (booking_id: number, user_id: number) =>{
+    const client = await pool.connect()
+    try {
+        await client.query("BEGIN")
+        const bookingResult = await client.query(`
+            SELECT * FROM bookings WHERE id=$1 FOR UPDATE
+            
+            `,[booking_id])
+
+        if(bookingResult.rows.length === 0){
+            throw new HttpError(404, "Booking not found")
+        }
+
+        const booking = bookingResult.rows[0]
+
+        if(booking.attendee_id !== user_id){
+            throw new HttpError(403, "You are not allowed to cancel this booking")
+        }
+
+        if(booking.status === "cancelled"){
+            throw new HttpError(409, "Booking is already cancelled")
+        }
+
+        const eventResult = await client.query(`
+            SELECT date FROM events WHERE id = $1 FOR UPDATE
+            `,[booking.event_id])
+
+
+        if(new Date(eventResult.rows[0].date) < new Date()){
+            throw new HttpError(400, "Cannot cancel booking after the event started")
+        }
+
+        const updateBooking = await client.query(`
+            UPDATE bookings
+            SET status = 'cancelled', updated_at = NOW()
+            WHERE id = $1 RETURNING *
+            
+            `,[booking_id])
         
+
+        await client.query(`
+            UPDATE events
+            SET available_seats = available_seats + $1, updated_at = NOW()
+            WHERE id = $2
+            `,[booking.tickets_booked, booking.event_id])
+        
+        await client.query("COMMIT")
+        return updateBooking.rows[0]
+
+    } catch (error: any) {
+        await client.query("ROLLBACK")
+        throw error
+    }finally{
+        client.release()
+    }
 }
 
 export const bookingService = {
     bookingIntoDb,
-    getUserBookingsFromDb
+    getUserBookingsFromDb,
+    cancelBookingIntoDb
 }
