@@ -4,6 +4,7 @@ import { userAuth } from "./modules/auth/auth.route";
 import cookieParser from "cookie-parser";
 import { eventRoutes } from "./modules/event/event.route";
 import { bookingRoute } from "./modules/booking/booking.route";
+import globalErrorHandler from "./middleware/globalErrorHandler";
 const app: Application = express()
 
 
@@ -21,5 +22,7 @@ app.get('/', (req: Request, res: Response) => {
 app.use("/api/v1/auth", userAuth)
 app.use("/api/v1/events", eventRoutes)
 app.use("/api/v1/bookings", bookingRoute)
+
+app.use(globalErrorHandler)
 
 export default app;
