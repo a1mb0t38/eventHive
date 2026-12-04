@@ -109,10 +109,35 @@ const updateEvent =async (req: Request, res: Response) =>{
     }
 }
 
+const deleteEvent =async (req: Request, res: Response) =>{
+    try {
+        const event_id = Number(req.params.id)
+        await eventService.deleteEventFromDb(event_id, req.user?.id)
+        return res.status(200).json({
+            success: true,
+            message: "Event deleted successfully",
+            data: null
+        })
+    } catch (error: any) {
+        if(error instanceof HttpError){
+            return res.status(error.statusCode).json({
+                success: false,
+                message: error.message
+            })
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        })
+    }
+}
+
 
 export const eventController = {
     createEvent,
     getAllEvents,
     getEventById,
-    updateEvent
+    updateEvent,
+    deleteEvent
 }

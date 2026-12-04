@@ -116,9 +116,52 @@ const updateEventIntoDb = async(event_id: number, user_id: number, payload: Upda
     }
 }
 
+const deleteEventFromDb =async (event_id: number, user_id:number) =>{
+    const client = await pool.connect()
+    try {
+        await client.query("BEGIN")
+        const eventResult = await client.query(`
+            SELECT * FROM events WHERE id = $1 FOR UPDATE
+            `,[event_id])
+            
+        if(eventResult.rows.length === 0){
+            throw new HttpError(404, "Event not found")
+        }
+
+        const event = eventResult.rows[0]
+
+        if(event.organizer_id !== user_id){
+            throw new HttpError(403, "You are not allowd to delete this event")
+        }
+
+        const confirmedResult = await client.query(`
+            SELECT 1 FROM bookings WHERE event_id = $1 AND status = 'confirmed' LIMIT 1
+            `,[event_id])
+
+        if(confirmedResult.rows.length > 0){
+            throw new HttpError(400, "cannot delete and event that has comfirmed event")
+        }
+
+        await client.query(`
+            DELETE FROM events WHERE id = $1
+            `,[event_id])
+
+
+        await client.query("COMMIT")
+
+
+    } catch (error: any) {
+        await client.query("ROLLBACK")
+        throw error
+    }finally{
+        client.release()
+    }
+}
+
 export const eventService = {
     eventIntoDb,
     getAllEventsFromDb,
     getEventByIdFromDb,
-    updateEventIntoDb
+    updateEventIntoDb,
+    deleteEventFromDb
 }
