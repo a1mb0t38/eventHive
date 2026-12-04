@@ -11,3 +11,13 @@ export interface IEvent{
     price: number;
     organizer_id: number;
 }
+
+export interface UpdateEvent{
+    title?: string,
+    description?: string, 
+    category?: string, 
+    date?: string, 
+    location?: string, 
+    total_seats?: number, 
+    price?: number
+} 

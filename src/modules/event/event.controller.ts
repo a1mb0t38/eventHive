@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
 import { eventService } from "./event.service";
+import type { IEvent, UpdateEvent } from "./event.interface";
+import { HttpError } from "../booking/booking.service";
 
 
 const createEvent =async(req: Request, res: Response) => {
@@ -58,8 +60,59 @@ const getEventById =async (req: Request, res: Response) =>{
     }
 }
 
+const updateEvent =async (req: Request, res: Response) =>{
+    try {
+        const event_id = Number(req.params.id)
+        const {title, description, category, date, location, total_seats, price} = req.body
+        const payload: UpdateEvent = {}
+
+        if(title !== undefined){
+            payload.title = title.trim()
+        }
+         if(description !== undefined){
+            payload.description = description.trim()
+        }
+         if(category !== undefined){
+            payload.category = category.trim()
+        }
+         if(date !== undefined){
+            payload.date = date.trim()
+        }
+         if(location !== undefined){
+            payload.location = location.trim()
+        }
+         if(total_seats !== undefined){
+            payload.total_seats = total_seats
+        } if(price !== undefined){
+            payload.price = price
+        }
+
+        const event = await eventService.updateEventIntoDb(event_id, req.user?.id, payload)
+
+        return res.status(200).json({
+            success: true,
+            message: "Event updated successfully",
+            data: event
+        })
+    } catch (error: any) {
+        if(error instanceof HttpError){
+            return res.status(error.statusCode).json({
+                success: false,
+                message: error.message
+            })
+        }
+
+        return res.status(500).json({
+            succcess: false,
+            message: "Interanl server error"
+        })
+    }
+}
+
+
 export const eventController = {
     createEvent,
     getAllEvents,
-    getEventById
+    getEventById,
+    updateEvent
 }
