@@ -4,7 +4,6 @@ A RESTful backend for an event management and ticket booking platform. Organizer
 
 **Live URL:** https://eventhive-s6to.onrender.com/
 **API Base URL:** https://eventhive-s6to.onrender.com/api/v1
-**Interview Video:** [Add your video link here](https://your-video-link)
 
 > The app is hosted on Render's free plan, so it sleeps after inactivity. The first request may take up to about 50 seconds.
 
